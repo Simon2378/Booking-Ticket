@@ -10,6 +10,18 @@ const port = 3000;
 app.use(express.json());
 app.use(express.static(path.join(__dirname, '../public'))); // Serve front-end files
 
+// Enable CORS
+app.use((req, res, next) => {
+    res.header('Access-Control-Allow-Origin', '*');
+    res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+    res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    if (req.method === 'OPTIONS') {
+        res.sendStatus(200);
+    } else {
+        next();
+    }
+});
+
 // SQLite database
 const db = new sqlite3.Database(path.join(__dirname, '../busapp.db'), (err) => {
     if (err) console.error('Database error:', err);
@@ -41,17 +53,21 @@ CREATE TABLE IF NOT EXISTS bookings (
 // ===== SIGNUP ROUTE =====
 app.post('/api/signup', async(req, res) => {
     const { name, phone, password } = req.body;
+    console.log('Signup request received:', { name, phone });
 
     if (!name || !phone || !password) {
+        console.log('Missing fields:', { name: !!name, phone: !!phone, password: !!password });
         return res.status(400).json({ success: false, message: 'Tous les champs sont requis.' });
     }
 
     try {
         const hashedPassword = await bcrypt.hash(password, 10);
+        console.log('Password hashed for:', phone);
 
         const query = `INSERT INTO users (name, phone, password) VALUES (?, ?, ?)`;
         db.run(query, [name, phone, hashedPassword], function(err) {
             if (err) {
+                console.error('Database error:', err);
                 if (err.code === 'SQLITE_CONSTRAINT') {
                     return res.status(400).json({ success: false, message: 'Utilisateur déjà enregistré.' });
                 }
@@ -60,10 +76,12 @@ app.post('/api/signup', async(req, res) => {
 
             const token = 'dummy-token-123'; // Replace with real JWT in production
             const user = { id: this.lastID, name, phone };
+            console.log('User registered successfully:', user);
 
             res.json({ success: true, token, user });
         });
     } catch (error) {
+        console.error('Signup error:', error);
         res.status(500).json({ success: false, message: 'Erreur serveur.' });
     }
 });
@@ -71,20 +89,32 @@ app.post('/api/signup', async(req, res) => {
 // ===== LOGIN ROUTE =====
 app.post('/api/login', async(req, res) => {
     const { phone, password } = req.body;
+    console.log('Login request received for:', phone);
 
     if (!phone || !password) {
+        console.log('Missing fields in login');
         return res.status(400).json({ success: false, message: 'Tous les champs sont requis.' });
     }
 
     const query = `SELECT * FROM users WHERE phone = ?`;
     db.get(query, [phone], async(err, user) => {
-        if (err) return res.status(500).json({ success: false, message: 'Erreur serveur.' });
-        if (!user) return res.status(400).json({ success: false, message: 'Utilisateur non trouvé.' });
+        if (err) {
+            console.error('Database error:', err);
+            return res.status(500).json({ success: false, message: 'Erreur serveur.' });
+        }
+        if (!user) {
+            console.log('User not found:', phone);
+            return res.status(400).json({ success: false, message: 'Utilisateur non trouvé.' });
+        }
 
         const match = await bcrypt.compare(password, user.password);
-        if (!match) return res.status(400).json({ success: false, message: 'Mot de passe incorrect.' });
+        if (!match) {
+            console.log('Wrong password for user:', phone);
+            return res.status(400).json({ success: false, message: 'Mot de passe incorrect.' });
+        }
 
         const token = 'dummy-token-123'; // Replace with real JWT in production
+        console.log('User logged in successfully:', phone);
         res.json({ success: true, token, user: { id: user.id, name: user.name, phone: user.phone } });
     });
 });

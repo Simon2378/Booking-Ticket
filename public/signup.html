@@ -41,6 +41,8 @@
             }
 
             try {
+                console.log('Attempting signup with:', { name, phone });
+                
                 const resp = await fetch('/api/signup', {
                     method: 'POST',
                     headers: {
@@ -53,18 +55,29 @@
                     })
                 });
 
+                console.log('Response status:', resp.status, resp.statusText);
+
                 // Check if response is ok
                 if (!resp.ok) {
-                    const data = await resp.json();
-                    alert(data.message || `Erreur ${resp.status}: ${resp.statusText}`);
+                    let errorMsg = `Erreur ${resp.status}: ${resp.statusText}`;
+                    try {
+                        const data = await resp.json();
+                        errorMsg = data.message || errorMsg;
+                    } catch (e) {
+                        console.error('Could not parse error response:', e);
+                    }
+                    alert(errorMsg);
+                    console.error('Signup failed:', errorMsg);
                     return;
                 }
 
                 const data = await resp.json();
+                console.log('Signup response:', data);
 
                 if (data && data.success && data.token) {
                     localStorage.setItem('token', data.token);
                     localStorage.setItem('user', JSON.stringify(data.user));
+                    console.log('User registered and logged in successfully');
 
                     // Pending booking redirect
                     const pending = localStorage.getItem('pendingBooking');
@@ -79,10 +92,11 @@
                     window.location.href = 'index.html';
                 } else {
                     alert(data && data.message ? data.message : 'Erreur inscription');
+                    console.error('Signup response not successful:', data);
                 }
             } catch (err) {
-                console.error('Erreur:', err);
-                alert('Impossible de se connecter au serveur. Vérifiez votre connexion internet.');
+                console.error('Signup exception:', err);
+                alert('Impossible de se connecter au serveur. Vérifiez votre connexion internet.\n\nErreur: ' + err.message);
             }
         });
 

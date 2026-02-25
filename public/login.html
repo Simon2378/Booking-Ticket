@@ -37,6 +37,8 @@
             }
 
             try {
+                console.log('Attempting login with phone:', phone);
+
                 const resp = await fetch('/api/login', {
                     method: 'POST',
                     headers: {
@@ -48,18 +50,29 @@
                     })
                 });
 
+                console.log('Response status:', resp.status, resp.statusText);
+
                 // Check if response is ok
                 if (!resp.ok) {
-                    const data = await resp.json();
-                    alert(data.message || `Erreur ${resp.status}: ${resp.statusText}`);
+                    let errorMsg = `Erreur ${resp.status}: ${resp.statusText}`;
+                    try {
+                        const data = await resp.json();
+                        errorMsg = data.message || errorMsg;
+                    } catch (e) {
+                        console.error('Could not parse error response:', e);
+                    }
+                    alert(errorMsg);
+                    console.error('Login failed:', errorMsg);
                     return;
                 }
 
                 const data = await resp.json();
+                console.log('Login response:', data);
 
                 if (data && data.success && data.token) {
                     localStorage.setItem('token', data.token);
                     localStorage.setItem('user', JSON.stringify(data.user));
+                    console.log('User logged in successfully');
 
                     // Pending booking redirect
                     const pending = localStorage.getItem('pendingBooking');
@@ -73,10 +86,11 @@
                     window.location.href = 'index.html';
                 } else {
                     alert(data && data.message ? data.message : 'Erreur connexion');
+                    console.error('Login response not successful:', data);
                 }
             } catch (err) {
-                console.error('Erreur:', err);
-                alert('Impossible de se connecter au serveur. Vérifiez votre connexion internet.');
+                console.error('Login exception:', err);
+                alert('Impossible de se connecter au serveur. Vérifiez votre connexion internet.\n\nErreur: ' + err.message);
             }
         });
 

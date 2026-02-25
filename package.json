@@ -1,4 +1,15 @@
 {
+  "name": "princess-voyage",
+  "version": "1.0.0",
+  "description": "Bus booking application with integrated payment system",
+  "main": "project/server.js",
+  "scripts": {
+    "start": "node project/server.js",
+    "dev": "node project/server.js"
+  },
+  "keywords": ["bus", "booking", "tickets"],
+  "author": "",
+  "license": "MIT",
   "dependencies": {
     "bcrypt": "^6.0.0",
     "express": "^5.2.1",

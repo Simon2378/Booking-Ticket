@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug - Princess Voyage</title>
+    <style>
+        body {
+            font-family: monospace;
+            background: #f5f5f5;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        h1 {
+            color: #2b6cb0;
+        }
+        .test-section {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border-left: 4px solid #2b6cb0;
+        }
+        .success {
+            color: green;
+            font-weight: bold;
+        }
+        .error {
+            color: red;
+            font-weight: bold;
+        }
+        button {
+            background: #2b6cb0;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #1a4f85;
+        }
+        #output {
+            background: #f0f0f0;
+            padding: 10px;
+            border-radius: 3px;
+            margin-top: 10px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔧 Princess Voyage - Debug & Test</h1>
+    
+    <div class="test-section">
+        <h2>Server Connection Test</h2>
+        <button onclick="testServerConnection()">Test Connection</button>
+        <div id="serverTest"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>API Endpoints Test</h2>
+        <button onclick="testSignupAPI()">Test Signup API</button>
+        <button onclick="testLoginAPI()">Test Login API</button>
+        <div id="apiTest"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Local Storage Test</h2>
+        <button onclick="testLocalStorage()">Check Local Storage</button>
+        <div id="storageTest"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Network Logs</h2>
+        <button onclick="clearLogs()">Clear Logs</button>
+        <div id="output">Open DevTools (F12) -> Console tab to see detailed logs</div>
+    </div>
+
+    <div class="test-section">
+        <h2>Quick Navigation</h2>
+        <button onclick="window.location.href='index.html'">Go to Home</button>
+        <button onclick="window.location.href='signup.html'">Go to Signup</button>
+        <button onclick="window.location.href='login.html'">Go to Login</button>
+    </div>
+
+    <script>
+        function log(message, type = 'info') {
+            const output = document.getElementById('output');
+            const timestamp = new Date().toLocaleTimeString();
+            const entry = `[${timestamp}] ${message}`;
+            output.innerHTML += entry + '<br>';
+            output.scrollTop = output.scrollHeight;
+            
+            if (type === 'error') console.error(message);
+            else if (type === 'success') console.log('✓ ' + message);
+            else console.log(message);
+        }
+
+        function clearLogs() {
+            document.getElementById('output').innerHTML = '';
+            log('Logs cleared');
+        }
+
+        async function testServerConnection() {
+            const div = document.getElementById('serverTest');
+            div.innerHTML = 'Testing...';
+            log('Testing server connection...');
+            
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone: 'test', password: 'test' })
+                });
+                
+                div.innerHTML = `<span class="success">✓ Server is reachable (Status: ${response.status})</span>`;
+                log(`Server connection OK - Status: ${response.status}`, 'success');
+            } catch (err) {
+                div.innerHTML = `<span class="error">✗ Cannot reach server: ${err.message}</span>`;
+                log(`Server connection FAILED: ${err.message}`, 'error');
+            }
+        }
+
+        async function testSignupAPI() {
+            const div = document.getElementById('apiTest');
+            div.innerHTML = 'Testing signup...';
+            log('Testing signup API...');
+            
+            try {
+                const response = await fetch('/api/signup', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: 'Test User',
+                        phone: 'test' + Date.now(),
+                        password: 'test123'
+                    })
+                });
+                
+                const data = await response.json();
+                if (response.ok) {
+                    div.innerHTML = `<span class="success">✓ Signup API works: ${JSON.stringify(data)}</span>`;
+                    log(`Signup API OK`, 'success');
+                } else {
+                    div.innerHTML = `<span class="error">✗ Signup failed: ${data.message}</span>`;
+                    log(`Signup API error: ${data.message}`, 'error');
+                }
+            } catch (err) {
+                div.innerHTML = `<span class="error">✗ Error: ${err.message}</span>`;
+                log(`Signup API exception: ${err.message}`, 'error');
+            }
+        }
+
+        async function testLoginAPI() {
+            const div = document.getElementById('apiTest');
+            div.innerHTML = 'Testing login...';
+            log('Testing login API...');
+            
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        phone: '+237123456789',
+                        password: 'wrongpassword'
+                    })
+                });
+                
+                const data = await response.json();
+                div.innerHTML = `<span class="success">✓ Login API responds: ${data.message || 'No error message'}</span>`;
+                log(`Login API accessible`, 'success');
+            } catch (err) {
+                div.innerHTML = `<span class="error">✗ Error: ${err.message}</span>`;
+                log(`Login API exception: ${err.message}`, 'error');
+            }
+        }
+
+        function testLocalStorage() {
+            const div = document.getElementById('storageTest');
+            const token = localStorage.getItem('token');
+            const user = localStorage.getItem('user');
+            
+            let html = '<strong>Local Storage Contents:</strong><br>';
+            html += `Token: ${token ? '<span class="success">Found (' + token.length + ' chars)</span>' : '<span class="error">Not found</span>'}<br>`;
+            html += `User: ${user ? '<span class="success">Found</span><br>Details: ' + user : '<span class="error">Not found</span>'}`;
+            
+            div.innerHTML = html;
+            log('Local Storage checked');
+        }
+
+        // Auto-test on page load
+        log('Debug page loaded. Click buttons to test.');
+    </script>
+</body>
+</html>

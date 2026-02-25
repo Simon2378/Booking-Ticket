@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title >Princess Voyage</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!--Header-->
+    <header>
+        <div class="header-images">
+            <img src="princess v1.jpeg" alt="Image 1" class="left">
+            <img src="princess v3.jpeg" alt="Image 2" class="middle">
+        </div>
+        <nav class="top-nav">
+            <a href="login.html">Se connecter</a> | <a href="signup.html">S'inscrire</a>
+        </nav>
+        <h1>Bienvenue Chez</h1>
+        <h2>Princess Voyage</h2>
+        <p>Réservez vos billets en ligne facilement</p>
+    </header>
+<!--Bus time table-->
+    <section class="timetable">
+        <h3>Horaires des bus</h3>
+        <table>
+            <tr>
+                <th>Départ</th>
+                <th>Destination</th>
+                <th>Heure</th>
+            </tr>
+            <tr>
+                <td>Douala</td>
+                <td>Yaoundé</td>
+                <td>08:00</td>
+            </tr>
+            <tr>
+                <td>Yaounde</td>
+                <td>Douala</td>
+                <td>14:00</td>
+            </tr>
+            <tr>
+                <td>kribi</td>
+                <td>Douala</td>
+                <td>10:15</td>
+            </table>
+    </section>
+
+    <!-- Inline auth: shown before reservation (login visible first) -->
+    <section id="authSection" class="auth-section">
+        <h3>Connexion</h3>
+        <div class="auth-forms">
+            <form id="inlineLoginForm">
+                <label for="loginPhone">Téléphone</label>
+                <input id="loginPhone" placeholder="+2376..." required>
+
+                <label for="loginPassword">Mot de passe</label>
+                <input id="loginPassword" type="password" required>
+
+                <button id="inlineLoginBtn" type="submit">Se connecter</button>
+            </form>
+
+            <div class="auth-note">
+              <p>Vous n'avez pas de compte? <a href="#" id="showSignupLink">Inscrivez-vous ici</a></p>
+            </div>
+
+            <div id="signupWrap" class="hidden">
+              <h4>Inscription</h4>
+              <form id="inlineSignupForm">
+                  <label for="signupName">Nom complet</label>
+                  <input id="signupName" placeholder="Votre nom">
+
+                  <label for="signupPhone">Téléphone</label>
+                  <input id="signupPhone" placeholder="+2376..." required>
+
+                  <label for="signupPassword">Mot de passe</label>
+                  <input id="signupPassword" type="password" required>
+
+                  <button id="inlineSignupBtn" type="submit">S'inscrire</button>
+              </form>
+            </div>
+        </div>
+        <div id="authMessage" class="auth-message"></div>
+    </section>
+
+    <main>
+    <section class="booking">
+        <div class="header-image">
+            <img src="princess v1.jpeg">
+        <h2>Réserve un billet</h2>
+        <form id="bookingForm">
+            <label for="name">Nom complet:</label>
+            <input type="text" id="name" placeholder="Entrez votre nom" required>
+
+            <label for="phone">Numero de Telephone</label>
+            <input type="text" id="phone" placeholder="Ex:  6xxxxxxxx" required>
+
+            <label for="route">Choisir un Trajet:</label>
+            <select id="route" required>
+                <option value="Douala-Yaounde">Douala-Yaounde</option>
+                <option value="Yaoundé-Douala">Yaoundé-Douala</option>
+                <option value="Kribi-Douala">Kribi-Douala</option>
+            </select>
+
+            <label for="payment">Mode de paiement</label>
+            <select id="payment" required>
+                <option value="Mobile Money">Mobile Money</option>
+                <option value="Orange Money">Orange Money</option>
+            </select>
+
+            <button type="submit">Payer 4000 Xaf</button>
+            <div class="payment-preview-wrap">
+                <img id="paymentPreview" class="hidden payment-preview" alt="Logo paiement">
+                <small id="paymentPreviewHelp" class="payment-help">Sélectionnez un mode de paiement pour voir le logo ("images/momo.png" ou "images/orange.png")</small>
+            </div>
+        </form>
+    </section>
+    </main>
+    <!--Confimation ticket-->
+    <section id="confirmation" class="hidden">
+        <div id="ticket" class="ticket">
+            <h2> Princess Voyage - Ticket</h2>
+            <img id="paymentLogo" class="ticket-logo payment-preview" alt="Logo paiement">
+
+            <div id="confirmMessage"></div>
+
+            <canvas id="qrCode"></canvas>
+        </div>
+        <button id="saveTicket" class="hidden">Enregistrez le ticket</button>
+    </section>
+<!--libraries-->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

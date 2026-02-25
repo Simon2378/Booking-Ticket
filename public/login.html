@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Connexion - Princess Voyage</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <section class="auth-box">
+        <h2>Connexion</h2>
+        <form id="loginForm">
+            <label for="phone">Téléphone</label>
+            <input id="phone" required>
+
+            <label for="password">Mot de passe</label>
+            <input id="password" type="password" required>
+
+            <button type="submit">Se connecter</button>
+        </form>
+        <p>Pas encore membre? <a href="signup.html">Inscription</a></p>
+    </section>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const phone = document.getElementById('phone').value.trim();
+            const password = document.getElementById('password').value;
+
+            // Validation
+            if (!phone || !password) {
+                alert('Veuillez remplir tous les champs.');
+                return;
+            }
+
+            try {
+                const resp = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        phone,
+                        password
+                    })
+                });
+
+                // Check if response is ok
+                if (!resp.ok) {
+                    const data = await resp.json();
+                    alert(data.message || `Erreur ${resp.status}: ${resp.statusText}`);
+                    return;
+                }
+
+                const data = await resp.json();
+
+                if (data && data.success && data.token) {
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+
+                    // Pending booking redirect
+                    const pending = localStorage.getItem('pendingBooking');
+                    if (pending) {
+                        const p = JSON.parse(pending);
+                        localStorage.removeItem('pendingBooking');
+                        window.location.href = `payment.html?name=${encodeURIComponent(p.name)}&phone=${encodeURIComponent(p.phone)}&route=${encodeURIComponent(p.route)}&payment=${encodeURIComponent(p.payment)}`;
+                        return;
+                    }
+
+                    window.location.href = 'index.html';
+                } else {
+                    alert(data && data.message ? data.message : 'Erreur connexion');
+                }
+            } catch (err) {
+                console.error('Erreur:', err);
+                alert('Impossible de se connecter au serveur. Vérifiez votre connexion internet.');
+            }
+        });
+
+        // Prefill phone if coming from pending booking redirect
+        (function() {
+            const params = new URLSearchParams(window.location.search);
+            const phone = params.get('phone');
+            if (phone) document.getElementById('phone').value = phone;
+        })();
+    </script>
+</body>
+
+</html>

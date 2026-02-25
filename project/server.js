@@ -106,6 +106,7 @@ app.post('/api/book', (req, res) => {
 });
 
 // ===== START SERVER =====
-app.listen(port, () => {
+const server = app.listen(port, '0.0.0.0', () => {
     console.log(`Server running at http://localhost:${port}`);
+    console.log(`Accessible from: http://0.0.0.0:${port}`);
 });

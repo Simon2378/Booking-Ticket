@@ -1,7 +1,7 @@
 {
   "name": "princess-voyage",
-  "version": "1.0.0",
-  "description": "Bus booking application with integrated payment system",
+  "version": "2.0.0",
+  "description": "Bus ticket booking application",
   "main": "project/server.js",
   "scripts": {
     "start": "node project/server.js",
@@ -11,8 +11,6 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "bcrypt": "^6.0.0",
-    "express": "^5.2.1",
-    "sqlite3": "^5.1.7"
+    "express": "^5.2.1"
   }
 }
